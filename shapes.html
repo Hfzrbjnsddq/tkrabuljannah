@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bentuk Ajaib - Mencocokkan Bayangan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Fredoka One', cursive; background: #fef2f2; touch-action: none; }
+        .shape-item { cursor: grab; user-select: none; transition: transform 0.2s; }
+        .shape-item:active { cursor: grabbing; }
+        .shadow-target { background: rgba(0,0,0,0.1); border: 4px dashed rgba(0,0,0,0.2); }
+        .correct { background: #dcfce7 !important; border-color: #22c55e !important; transform: scale(1.1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-6">
+
+    <div class="w-full max-w-4xl">
+        <header class="text-center mb-10">
+            <a href="index.html" class="bg-white px-4 py-2 rounded-full shadow text-pink-600 mb-4 inline-block hover:bg-pink-50">⬅ Kembali</a>
+            <h1 class="text-4xl text-pink-600">Bentuk Ajaib ✨</h1>
+            <p class="text-xl text-gray-500 mt-2">Tarik benda ke bayangannya yang pas!</p>
+        </header>
+
+        <div class="grid grid-cols-2 gap-12 items-center bg-white rounded-[50px] p-12 shadow-2xl border-t-8 border-pink-200">
+            
+            <!-- Items to Drag -->
+            <div id="shapes-source" class="flex flex-col items-center gap-8 border-r-4 border-dotted border-gray-100 pr-6">
+                <!-- Shapes will be generated here -->
+            </div>
+
+            <!-- Shadow Targets -->
+            <div id="shapes-target" class="flex flex-col items-center gap-8 pl-6">
+                <!-- Shadows will be generated here -->
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Win Message -->
+    <div id="win-message" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-[50px] p-12 shadow-2xl text-center hidden z-50 border-8 border-pink-400">
+        <div class="text-9xl mb-4">🏆</div>
+        <h2 class="text-4xl text-pink-600 mb-8">Wah, Kamu Hebat Sekali!</h2>
+        <button onclick="location.reload()" class="bg-pink-500 text-white px-12 py-5 rounded-full text-2xl shadow-xl hover:bg-pink-600">Main Lagi</button>
+    </div>
+
+    <script>
+        const synth = new Tone.Sampler({
+            urls: { A1: "https://tonejs.github.io/audio/salamander/A0.mp3" }
+        }).toDestination();
+
+        const shapesData = [
+            { id: 'circle', icon: '⚽', label: 'Bulat', color: 'text-orange-500' },
+            { id: 'square', icon: '📦', label: 'Kotak', color: 'text-blue-500' },
+            { id: 'triangle', icon: '🍕', label: 'Segitiga', color: 'text-yellow-500' },
+            { id: 'star', icon: '⭐', label: 'Bintang', color: 'text-yellow-400' }
+        ];
+
+        let matchedCount = 0;
+        let draggedElement = null;
+
+        function init() {
+            const sourceContainer = document.getElementById('shapes-source');
+            const targetContainer = document.getElementById('shapes-target');
+
+            // Shuffle shapes for variety
+            const shuffledShapes = [...shapesData].sort(() => Math.random() - 0.5);
+            const shuffledShadows = [...shapesData].sort(() => Math.random() - 0.5);
+
+            shuffledShapes.forEach(shape => {
+                const div = document.createElement('div');
+                div.className = `shape-item text-7xl p-4 bg-gray-50 rounded-3xl shadow-md ${shape.color}`;
+                div.innerHTML = shape.icon;
+                div.draggable = true;
+                div.id = `item-${shape.id}`;
+                
+                div.ondragstart = (e) => {
+                    draggedElement = div;
+                    e.dataTransfer.setData('text', shape.id);
+                };
+
+                // Touch support
+                div.ontouchstart = (e) => {
+                    draggedElement = div;
+                    div.style.position = 'fixed';
+                    div.style.zIndex = '100';
+                };
+
+                sourceContainer.appendChild(div);
+            });
+
+            shuffledShadows.forEach(shape => {
+                const div = document.createElement('div');
+                div.className = 'shadow-target w-32 h-32 rounded-3xl flex items-center justify-center text-7xl opacity-30 grayscale';
+                div.innerHTML = shape.icon;
+                div.dataset.match = shape.id;
+
+                div.ondragover = (e) => e.preventDefault();
+                div.ondrop = (e) => {
+                    e.preventDefault();
+                    const data = e.dataTransfer.getData('text');
+                    if (data === shape.id) {
+                        handleMatch(draggedElement, div);
+                    } else {
+                        // Error sound/effect
+                        const bleep = new Tone.Oscillator("G2", "square").toDestination().start().stop("+0.1");
+                    }
+                };
+
+                targetContainer.appendChild(div);
+            });
+        }
+
+        function handleMatch(item, target) {
+            target.classList.add('correct');
+            target.classList.remove('opacity-30', 'grayscale', 'shadow-target');
+            item.remove();
+            
+            matchedCount++;
+            
+            const chime = new Tone.MembraneSynth().toDestination();
+            chime.triggerAttackRelease("C4", "8n");
+
+            if (matchedCount === shapesData.length) {
+                setTimeout(() => {
+                    document.getElementById('win-message').classList.remove('hidden');
+                }, 500);
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

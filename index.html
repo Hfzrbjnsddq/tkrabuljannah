@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pusat Bermain TK Pintar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Fredoka+One&display=swap"
+        rel="stylesheet" />
+    <style>
+        body {
+            font-family: "Inter", sans-serif;
+            background: linear-gradient(135deg, #fef9c3 0%, #f0fdf4 100%);
+            min-height: 100vh;
+        }
+
+        .kids-title {
+            font-family: "Fredoka One", cursive;
+        }
+
+        .game-card {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.02);
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+    </style>
+</head>
+
+<body class="flex flex-col items-center justify-center p-6">
+    <header class="text-center mb-12">
+        <div class="inline-block bg-white p-4 rounded-full shadow-lg mb-6 floating">
+            <span class="text-6xl">🏫</span>
+        </div>
+        <h1 class="text-4xl md:text-6xl text-blue-600 kids-title drop-shadow-md mb-2">
+            Halo Adik-adik! 👋
+        </h1>
+        <p class="text-xl md:text-2xl text-gray-600 font-medium">
+            Ayo pilih game yang ingin kamu mainkan hari ini!
+        </p>
+    </header>
+
+    <main class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl w-full">
+        <!-- Card Game Transportasi -->
+        <a href="transportasi.html"
+            class="game-card group relative bg-white rounded-[40px] p-8 shadow-xl border-b-8 border-orange-400 hover:border-orange-500 overflow-hidden">
+            <div class="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <span class="text-9xl">🚀</span>
+            </div>
+            <div class="relative z-10 flex flex-col items-center text-center">
+                <div class="w-24 h-24 bg-orange-100 rounded-3xl flex items-center justify-center text-5xl mb-6">
+                    🚌
+                </div>
+                <h2 class="text-3xl font-black text-orange-600 kids-title mb-3">
+                    Terminal Huruf
+                </h2>
+                <p class="text-gray-500 font-bold uppercase tracking-wider text-sm">
+                    Transportasi & Huruf
+                </p>
+            </div>
+        </a>
+
+        <!-- Card Game Hewan -->
+        <a href="hewan.html"
+            class="game-card group relative bg-white rounded-[40px] p-8 shadow-xl border-b-8 border-green-400 hover:border-green-500 overflow-hidden">
+            <div class="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <span class="text-9xl">🦁</span>
+            </div>
+            <div class="relative z-10 flex flex-col items-center text-center">
+                <div class="w-24 h-24 bg-green-100 rounded-3xl flex items-center justify-center text-5xl mb-6">
+                    🐾
+                </div>
+                <h2 class="text-3xl font-black text-green-600 kids-title mb-3">
+                    Rumah Hewan
+                </h2>
+                <p class="text-gray-500 font-bold uppercase tracking-wider text-sm">
+                    Klasifikasi & Habitat
+                </p>
+            </div>
+        </a>
+
+        <!-- Card Game Angka -->
+        <a href="buah.html"
+            class="game-card group relative bg-white rounded-[40px] p-8 shadow-xl border-b-8 border-emerald-400 hover:border-emerald-500 overflow-hidden">
+            <div class="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <span class="text-9xl">🍎</span>
+            </div>
+            <div class="relative z-10 flex flex-col items-center text-center">
+                <div class="w-24 h-24 bg-emerald-100 rounded-3xl flex items-center justify-center text-5xl mb-6">
+                    🔢
+                </div>
+                <h2 class="text-3xl font-black text-emerald-600 kids-title mb-3">
+                    Kebun Angka
+                </h2>
+                <p class="text-gray-500 font-bold uppercase tracking-wider text-sm">
+                    Berhitung 1 - 5
+                </p>
+            </div>
+        </a>
+
+        <!-- Card Game Bentuk -->
+        <a href="shapes.html"
+            class="game-card group relative bg-white rounded-[40px] p-8 shadow-xl border-b-8 border-pink-400 hover:border-pink-500 overflow-hidden">
+            <div class="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <span class="text-9xl">✨</span>
+            </div>
+            <div class="relative z-10 flex flex-col items-center text-center">
+                <div class="w-24 h-24 bg-pink-100 rounded-3xl flex items-center justify-center text-5xl mb-6">
+                    ⭐
+                </div>
+                <h2 class="text-3xl font-black text-pink-600 kids-title mb-3">
+                    Bentuk Ajaib
+                </h2>
+                <p class="text-gray-500 font-bold uppercase tracking-wider text-sm">
+                    Logika & Bentuk
+                </p>
+            </div>
+        </a>
+
+        <a href="udara.html"
+            class="game-card group relative bg-white rounded-[40px] p-8 shadow-xl border-b-8 border-sky-400 hover:border-sky-500 overflow-hidden">
+            <div class="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <span class="text-9xl">🌤️</span>
+            </div>
+            <div class="relative z-10 flex flex-col items-center text-center">
+                <div class="w-24 h-24 bg-sky-100 rounded-3xl flex items-center justify-center text-5xl mb-6">
+                    ✈️
+                </div>
+                <h2 class="text-3xl font-black text-sky-600 kids-title mb-3">
+                    Teka-teki Langit
+                </h2>
+                <p class="text-gray-500 font-bold uppercase tracking-wider text-sm">
+                    Logika Udara
+                </p>
+            </div>
+        </a>
+
+        <!-- Card Game Detektif Warna (BARU) -->
+        <a href="warna.html "
+            class="game-card group relative bg-white rounded-[40px] p-8 shadow-xl border-b-8 border-purple-400 hover:border-purple-500 overflow-hidden">
+            <div class="absolute -right-4 -top-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <span class="text-9xl">🌈</span>
+            </div>
+            <div class="relative z-10 flex flex-col items-center text-center">
+                <div class="w-24 h-24 bg-purple-100 rounded-3xl flex items-center justify-center text-5xl mb-6">
+                    🔍
+                </div>
+                <h2 class="text-3xl font-black text-purple-600 kids-title mb-3">
+                    Detektif Warna
+                </h2>
+                <p class="text-gray-500 font-bold uppercase tracking-wider text-sm">
+                    Mencari & Mengenal Warna
+                </p>
+            </div>
+        </a>
+    </main>
+
+    <footer class="mt-16 text-center">
+        <p class="text-gray-400 font-medium italic">
+            Dibuat dengan ❤️ untuk TK Pintar
+        </p>
+    </footer>
+</body>
+
+</html>

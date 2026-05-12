@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal Huruf Transportasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fefce8; /* Kuning sangat muda */
+            touch-action: none;
+            overflow: hidden;
+        }
+        .kids-title {
+            font-family: 'Fredoka One', cursive;
+        }
+        .parking-bay {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 6px dashed #d1d5db;
+        }
+        .parking-bay.drag-over {
+            border-color: #fbbf24;
+            background-color: #fef3c7;
+            transform: scale(1.05);
+        }
+        .transport-item {
+            cursor: grab;
+            transition: transform 0.2s;
+            user-select: none;
+            touch-action: none;
+        }
+        .transport-item:active {
+            cursor: grabbing;
+        }
+        .floating {
+            animation: bounce 2s ease-in-out infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .letter-label {
+            font-size: 5rem;
+            line-height: 1;
+            color: rgba(0,0,0,0.1);
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen p-4 overflow-hidden">
+
+    <header class="text-center mb-4">
+        <h1 class="text-3xl md:text-5xl text-blue-600 kids-title mb-1 drop-shadow-sm">Terminal Huruf 🚦</h1>
+        <a href="index.html">Balik euy</a>
+        <p class="text-gray-600 text-lg font-medium">Tarik kendaraan ke kotak huruf yang benar!</p>
+        <div class="mt-2 flex justify-center gap-6">
+            <div class="bg-white px-6 py-2 rounded-2xl shadow-sm border-2 border-blue-200 flex items-center gap-2">
+                <span class="text-2xl">⭐</span>
+                <span id="score" class="text-2xl font-bold text-blue-600">0</span>
+            </div>
+            <button onclick="resetGame()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-2xl shadow-lg transition-transform active:scale-95 font-bold">
+                Main Lagi 🔄
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-6xl mx-auto w-full">
+        <!-- Parking Bins B, K, P, A -->
+        <div id="bin-B" class="parking-bay relative bg-white rounded-3xl p-4 flex flex-col items-center justify-center shadow-md border-b-8 border-gray-200" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'B')">
+            <span class="letter-label font-black">B</span>
+            <div class="text-xl font-black text-gray-400 mb-2">HURUF B</div>
+            <div id="container-B" class="flex flex-wrap justify-center gap-2 w-full min-h-[100px]"></div>
+        </div>
+
+        <div id="bin-K" class="parking-bay relative bg-white rounded-3xl p-4 flex flex-col items-center justify-center shadow-md border-b-8 border-gray-200" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'K')">
+            <span class="letter-label font-black">K</span>
+            <div class="text-xl font-black text-gray-400 mb-2">HURUF K</div>
+            <div id="container-K" class="flex flex-wrap justify-center gap-2 w-full min-h-[100px]"></div>
+        </div>
+
+        <div id="bin-P" class="parking-bay relative bg-white rounded-3xl p-4 flex flex-col items-center justify-center shadow-md border-b-8 border-gray-200" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'P')">
+            <span class="letter-label font-black">P</span>
+            <div class="text-xl font-black text-gray-400 mb-2">HURUF P</div>
+            <div id="container-P" class="flex flex-wrap justify-center gap-2 w-full min-h-[100px]"></div>
+        </div>
+
+        <div id="bin-M" class="parking-bay relative bg-white rounded-3xl p-4 flex flex-col items-center justify-center shadow-md border-b-8 border-gray-200" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'M')">
+            <span class="letter-label font-black">M</span>
+            <div class="text-xl font-black text-gray-400 mb-2">HURUF M</div>
+            <div id="container-M" class="flex flex-wrap justify-center gap-2 w-full min-h-[100px]"></div>
+        </div>
+    </main>
+
+    <section class="mt-6 bg-blue-50/50 p-6 rounded-[40px] border-4 border-dashed border-blue-200">
+        <div id="vehicle-pool" class="flex flex-wrap justify-center gap-8 min-h-[120px] items-center">
+            <!-- Vehicles dynamically generated here -->
+        </div>
+    </section>
+
+    <div id="msg-box" class="fixed inset-0 flex items-center justify-center bg-blue-900/40 hidden z-50 backdrop-blur-sm">
+        <div class="bg-white p-10 rounded-[50px] text-center shadow-2xl max-w-sm border-8 border-blue-100">
+            <div id="msg-icon" class="text-8xl mb-4">🏆</div>
+            <h3 id="msg-text" class="text-3xl font-black text-blue-600 kids-title mb-6">Hebat!</h3>
+            <button onclick="closeMsg()" class="bg-green-500 text-white px-12 py-4 rounded-full font-black text-2xl hover:bg-green-600 shadow-lg transform transition active:scale-90">OKE!</button>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        const vehicles = [
+            { id: 1, name: 'Bus', emoji: '🚌', letter: 'B' },
+            { id: 2, name: 'Bemo', emoji: '🛺', letter: 'B' },
+            { id: 3, name: 'Kapal', emoji: '🚢', letter: 'K' },
+            { id: 4, name: 'Kereta', emoji: '🚂', letter: 'K' },
+            { id: 5, name: 'Pesawat', emoji: '✈️', letter: 'P' },
+            { id: 6, name: 'Perahu', emoji: '🛶', letter: 'P' },
+            { id: 7, name: 'Motor', emoji: '🏍️', letter: 'M' },
+            { id: 8, name: 'Mobil', emoji: '🚗', letter: 'M' }
+        ];
+
+        let score = 0;
+        let activeDragId = null;
+        const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+
+        function playSuccess() {
+            const now = Tone.now();
+            synth.triggerAttackRelease("G4", "8n", now);
+            synth.triggerAttackRelease("C5", "4n", now + 0.1);
+        }
+
+        function playFail() {
+            synth.triggerAttackRelease("C3", "4n", Tone.now());
+        }
+
+        function initGame() {
+            const pool = document.getElementById('vehicle-pool');
+            pool.innerHTML = '';
+            ['B', 'K', 'P', 'M'].forEach(l => document.getElementById(`container-${l}`).innerHTML = '');
+            
+            score = 0;
+            document.getElementById('score').innerText = score;
+
+            // Shuffle vehicles
+            const shuffled = [...vehicles].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(item => {
+                const card = document.createElement('div');
+                card.id = `v-${item.id}`;
+                card.className = 'transport-item bg-white w-20 h-20 md:w-24 md:h-24 rounded-3xl shadow-lg border-2 border-gray-100 text-5xl md:text-6xl flex flex-col items-center justify-center floating';
+                card.draggable = true;
+                
+                // Emoji
+                const emojiSpan = document.createElement('span');
+                emojiSpan.innerText = item.emoji;
+                card.appendChild(emojiSpan);
+
+                // Small Label
+                const label = document.createElement('span');
+                label.className = 'text-xs font-bold text-gray-400 mt-1 uppercase';
+                label.innerText = item.name;
+                card.appendChild(label);
+                
+                // Drag Events
+                card.addEventListener('dragstart', (e) => {
+                    activeDragId = item.id;
+                    e.dataTransfer.setData('text/plain', item.id);
+                    card.classList.add('opacity-30');
+                });
+
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('opacity-30');
+                });
+
+                // Touch Events
+                card.addEventListener('touchstart', (e) => {
+                    activeDragId = item.id;
+                }, {passive: true});
+
+                pool.appendChild(card);
+            });
+        }
+
+        function allowDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function handleDrop(e, targetLetter) {
+            e.preventDefault();
+            const zones = document.querySelectorAll('.parking-bay');
+            zones.forEach(z => z.classList.remove('drag-over'));
+
+            const vehicle = vehicles.find(v => v.id == activeDragId);
+            
+            if (vehicle.letter === targetLetter) {
+                // CORRECT
+                const el = document.getElementById(`v-${activeDragId}`);
+                document.getElementById(`container-${targetLetter}`).appendChild(el);
+                
+                el.classList.remove('floating', 'bg-white', 'w-24', 'h-24');
+                el.classList.add('scale-75', 'cursor-default', 'bg-blue-50');
+                el.draggable = false;
+                
+                score += 10;
+                document.getElementById('score').innerText = score;
+                playSuccess();
+                
+                if (document.getElementById('vehicle-pool').children.length === 0) {
+                    setTimeout(() => {
+                        showMsg("Luar Biasa!", "Kamu hebat sudah memarkirkan semua kendaraan!", "🏅");
+                        startConfetti();
+                    }, 500);
+                }
+            } else {
+                // WRONG
+                playFail();
+                const targetZone = document.getElementById(`bin-${targetLetter}`);
+                targetZone.classList.add('bg-red-100', 'border-red-300');
+                setTimeout(() => targetZone.classList.remove('bg-red-100', 'border-red-300'), 500);
+            }
+        }
+
+        function showMsg(title, text, icon) {
+            document.getElementById('msg-text').innerText = text;
+            document.getElementById('msg-icon').innerText = icon;
+            document.getElementById('msg-box').classList.remove('hidden');
+        }
+
+        function closeMsg() {
+            document.getElementById('msg-box').classList.add('hidden');
+            stopConfetti();
+        }
+
+        function resetGame() {
+            initGame();
+        }
+
+        // Confetti Logic
+        let confettiActive = false;
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const pieces = [];
+            for (let i = 0; i < 120; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    color: `hsl(${Math.random() * 360}, 80%, 60%)`,
+                    size: Math.random() * 12 + 6,
+                    speed: Math.random() * 4 + 3,
+                    rotation: Math.random() * 360
+                });
+            }
+            confettiActive = true;
+            function update() {
+                if (!confettiActive) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.speed;
+                    p.rotation += 2;
+                    if (p.y > canvas.height) p.y = -20;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                    ctx.restore();
+                });
+                requestAnimationFrame(update);
+            }
+            update();
+        }
+
+        function stopConfetti() { confettiActive = false; }
+
+        window.onload = initGame;
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            if(canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+    </script>
+</body>
+</html>

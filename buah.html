@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kebun Angka - Belajar Berhitung</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Fredoka One', cursive; background: #ecfdf5; overflow: hidden; touch-action: none; }
+        .apple { cursor: pointer; transition: transform 0.2s; user-select: none; }
+        .apple:hover { transform: scale(1.2); }
+        .basket { transition: all 0.3s; }
+        .collected { animation: pop 0.4s ease-out; }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col items-center justify-between p-4">
+
+    <!-- Header -->
+    <div class="text-center mt-4">
+        <a href="index.html" class="bg-white px-4 py-2 rounded-full shadow text-emerald-600 mb-4 inline-block hover:bg-emerald-50">⬅ Kembali</a>
+        <h1 class="text-4xl text-emerald-700">Kebun Angka 🍎</h1>
+        <div id="instruction" class="text-2xl mt-2 bg-white px-6 py-2 rounded-full shadow-inner text-orange-500">
+            Ayo petik <span id="target-num" class="text-4xl">3</span> buah apel!
+        </div>
+    </div>
+
+    <!-- Game Area -->
+    <div class="relative flex-1 w-full max-w-2xl bg-sky-100 rounded-[50px] border-8 border-white shadow-2xl overflow-hidden my-4">
+        <!-- Tree -->
+        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-64 h-80 bg-orange-900 rounded-t-full opacity-20"></div>
+        <div class="absolute bottom-20 left-1/2 -translate-x-1/2 w-80 h-80 bg-emerald-500 rounded-full shadow-lg"></div>
+        <div class="absolute bottom-40 left-1/2 -translate-x-1/2 w-64 h-64 bg-emerald-400 rounded-full"></div>
+        
+        <!-- Apples Container -->
+        <div id="tree-area" class="absolute inset-0 p-10">
+            <!-- Apples will be generated here -->
+        </div>
+
+        <!-- Basket -->
+        <div id="basket" class="absolute bottom-4 right-4 w-32 h-24 bg-orange-700 rounded-b-2xl border-t-4 border-orange-800 flex flex-wrap justify-center items-end p-2 shadow-xl">
+            <div class="absolute -top-4 left-0 w-full text-center text-white text-xs">KERANJANG</div>
+        </div>
+    </div>
+
+    <!-- Score -->
+    <div class="mb-8 text-center">
+        <div class="text-gray-500 mb-2">Kamu sudah memetik:</div>
+        <div id="score-display" class="text-6xl text-emerald-600">0</div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="win-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-50 p-6">
+        <div class="bg-white rounded-[40px] p-10 text-center shadow-2xl max-w-sm w-full">
+            <div class="text-8xl mb-4">🥳</div>
+            <h2 class="text-3xl text-emerald-600 mb-6">Hebat! Kamu Pintar Berhitung!</h2>
+            <button onclick="resetGame()" class="bg-emerald-500 text-white px-10 py-4 rounded-full text-xl shadow-lg hover:bg-emerald-600 w-full">Main Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        const synth = new Tone.Synth().toDestination();
+        let targetCount = 0;
+        let currentCount = 0;
+        const treeArea = document.getElementById('tree-area');
+        const scoreDisplay = document.getElementById('score-display');
+        const targetDisplay = document.getElementById('target-num');
+        const winModal = document.getElementById('win-modal');
+
+        function initGame() {
+            targetCount = Math.floor(Math.random() * 5) + 1;
+            currentCount = 0;
+            scoreDisplay.innerText = currentCount;
+            targetDisplay.innerText = targetCount;
+            treeArea.innerHTML = '';
+            winModal.classList.add('hidden');
+
+            // Generate 10 apples in random positions on the tree
+            for(let i=0; i<10; i++) {
+                const apple = document.createElement('div');
+                apple.className = 'apple absolute text-5xl';
+                apple.innerHTML = '🍎';
+                
+                // Random position within tree bounds
+                const left = 20 + Math.random() * 60;
+                const top = 20 + Math.random() * 50;
+                
+                apple.style.left = `${left}%`;
+                apple.style.top = `${top}%`;
+                
+                apple.onclick = () => collectApple(apple);
+                treeArea.appendChild(apple);
+            }
+        }
+
+        function collectApple(element) {
+            if (currentCount >= targetCount) return;
+
+            currentCount++;
+            scoreDisplay.innerText = currentCount;
+            
+            // Sound
+            synth.triggerAttackRelease("C4", "8n");
+
+            // Animation to basket
+            element.style.transition = 'all 0.5s cubic-bezier(0.5, -0.5, 1, 1)';
+            element.style.left = '85%';
+            element.style.top = '85%';
+            element.style.opacity = '0';
+            element.style.transform = 'scale(0.5)';
+
+            if (currentCount === targetCount) {
+                setTimeout(() => {
+                    winModal.classList.remove('hidden');
+                    const bell = new Tone.PolySynth().toDestination();
+                    bell.triggerAttackRelease(["C4", "E4", "G4"], "2n");
+                }, 600);
+            }
+        }
+
+        function resetGame() {
+            initGame();
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
